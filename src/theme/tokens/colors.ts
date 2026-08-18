@@ -1,4 +1,4 @@
-export const palette = {
+export const colors = {
   // Brand
   teal: '#38A3A5',
   cyan: '#72D6D8',

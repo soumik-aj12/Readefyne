@@ -1,12 +1,13 @@
-import { PropsWithChildren } from 'react';
-import { View } from 'react-native';
 
+import React, { PropsWithChildren } from 'react';
+import { View } from 'react-native';
 import { SafeAreaView } from 'react-native-safe-area-context';
 
-import { useTheme } from '@/providers/ThemeProvider';
-import { spacing } from '@/theme';
+import { useTheme } from '@/theme/ThemeProvider';
 
-export function Screen({ children }: PropsWithChildren) {
+export function Screen({
+  children,
+}: PropsWithChildren) {
   const { theme } = useTheme();
 
   return (
@@ -14,12 +15,14 @@ export function Screen({ children }: PropsWithChildren) {
       style={{
         flex: 1,
         backgroundColor: theme.colors.background,
-      }}>
+      }}
+    >
       <View
         style={{
           flex: 1,
-          paddingHorizontal: spacing.md,
-        }}>
+          paddingHorizontal: theme.spacing.md,
+        }}
+      >
         {children}
       </View>
     </SafeAreaView>
