@@ -15,6 +15,14 @@ import { ComponentProps } from 'react';
 
 const Tab = createBottomTabNavigator<RootTabParamList>();
 
+type IconName = ComponentProps<typeof MaterialDesignIcons>['name'];
+const icons: Record<keyof RootTabParamList, IconName> = {
+  Home: 'home',
+  Explore: 'compass-outline',
+  Library: 'bookshelf',
+  Downloads: 'download',
+  Settings: 'cog-outline',
+};
 export function BottomTabs() {
   const { theme } = useTheme();
 
@@ -36,16 +44,6 @@ export function BottomTabs() {
         tabBarInactiveTintColor: theme.colors.textSecondary,
 
         tabBarIcon: ({ color, size }) => {
-          type IconName = ComponentProps<typeof MaterialDesignIcons>['name'];
-
-          const icons: Record<keyof RootTabParamList, IconName> = {
-            Home: 'home',
-            Explore: 'compass-outline',
-            Library: 'bookshelf',
-            Downloads: 'download',
-            Settings: 'cog-outline',
-          };
-
           return <Icon name={icons[route.name]} color={color} size={26} />;
         },
       })}

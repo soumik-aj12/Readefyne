@@ -69,8 +69,8 @@ export function HomeScreen() {
 
           <FlashList<Manga>
             horizontal
-            data={trending}
-            renderItem={renderTrending}
+            data={continueReading}
+            renderItem={renderContinueReading}
             keyExtractor={item => item.id}
             showsHorizontalScrollIndicator={false}
             ItemSeparatorComponent={() => (
