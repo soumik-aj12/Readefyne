@@ -1,11 +1,11 @@
 import { NavigationContainer } from '@react-navigation/native';
 
-import { BottomTabs } from './BottomTabs';
+import { RootNavigator } from './RootNavigator';
 
 export function AppNavigator() {
   return (
     <NavigationContainer>
-      <BottomTabs />
+      <RootNavigator />
     </NavigationContainer>
   );
 }

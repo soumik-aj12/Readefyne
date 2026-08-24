@@ -2,14 +2,13 @@ import { View, StyleSheet } from 'react-native';
 
 import { BottomTabBarProps } from '@react-navigation/bottom-tabs';
 
-import MaterialIcon, {
-  MaterialDesignIcons,
-} from '@react-native-vector-icons/material-design-icons';
+import { MaterialDesignIcons } from '@react-native-vector-icons/material-design-icons';
 
 import { TabButton } from './TabButton';
 import { useTheme } from '@/theme/ThemeProvider';
 import type { RootTabParamList } from '../types';
 import { ComponentProps } from 'react';
+import { useSafeAreaInsets } from 'react-native-safe-area-context';
 
 type IconName = ComponentProps<typeof MaterialDesignIcons>['name'];
 
@@ -23,6 +22,7 @@ const icons: Record<keyof RootTabParamList, IconName> = {
 
 export function CustomTabBar({ state, navigation }: BottomTabBarProps) {
   const { theme } = useTheme();
+  const insets = useSafeAreaInsets();
 
   return (
     <View
@@ -30,6 +30,7 @@ export function CustomTabBar({ state, navigation }: BottomTabBarProps) {
         styles.wrapper,
         {
           backgroundColor: theme.colors.surface,
+          paddingBottom: Math.max(insets.bottom, 8),
         },
       ]}
     >
@@ -55,16 +56,23 @@ const styles = StyleSheet.create({
     flexDirection: 'row',
 
     justifyContent: 'space-around',
-
     alignItems: 'center',
 
     marginHorizontal: 16,
-    marginBottom: 20,
+    marginBottom: 12,
 
-    paddingVertical: 10,
+    paddingTop: 8,
 
-    borderRadius: 24,
+    borderRadius: 28,
 
-    elevation: 10,
+    elevation: 12,
+
+    shadowColor: '#000',
+    shadowOpacity: 0.2,
+    shadowRadius: 16,
+    shadowOffset: {
+      width: 0,
+      height: 8,
+    },
   },
 });

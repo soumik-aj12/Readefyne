@@ -1,52 +1,25 @@
 import { createBottomTabNavigator } from '@react-navigation/bottom-tabs';
-import Icon, {
-  MaterialDesignIcons,
-} from '@react-native-vector-icons/material-design-icons';
 
-import { useTheme } from '@/theme/ThemeProvider';
-
-import { RootTabParamList } from './types';
 import { HomeScreen } from '@/components/features/home';
 import { ExploreScreen } from '@/components/features/explore/ExploreScreen';
 import { LibraryScreen } from '@/components/features/library/LibraryScreen';
 import { DownloadsScreen } from '@/components/features/downloads/DownloadsScreen';
 import { SettingsScreen } from '@/components/features/settings/SettingsScreen';
-import { ComponentProps } from 'react';
+
+import { CustomTabBar } from './components/CustomTabBar';
+import { RootTabParamList } from './types';
 
 const Tab = createBottomTabNavigator<RootTabParamList>();
 
-type IconName = ComponentProps<typeof MaterialDesignIcons>['name'];
-const icons: Record<keyof RootTabParamList, IconName> = {
-  Home: 'home',
-  Explore: 'compass-outline',
-  Library: 'bookshelf',
-  Downloads: 'download',
-  Settings: 'cog-outline',
-};
 export function BottomTabs() {
-  const { theme } = useTheme();
 
   return (
     <Tab.Navigator
-      screenOptions={({ route }) => ({
+      tabBar={props => <CustomTabBar {...props} />}
+      screenOptions={{
         headerShown: false,
-
-        tabBarShowLabel: false,
-
-        tabBarStyle: {
-          backgroundColor: theme.colors.surface,
-          borderTopWidth: 0,
-          height: 72,
-        },
-
-        tabBarActiveTintColor: theme.colors.primary,
-
-        tabBarInactiveTintColor: theme.colors.textSecondary,
-
-        tabBarIcon: ({ color, size }) => {
-          return <Icon name={icons[route.name]} color={color} size={26} />;
-        },
-      })}
+        tabBarHideOnKeyboard: true,
+      }}
     >
       <Tab.Screen name="Home" component={HomeScreen} />
 

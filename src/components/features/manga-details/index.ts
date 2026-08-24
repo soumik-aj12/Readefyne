@@ -1,0 +1,1 @@
+export { MangaDetailsScreen } from './MangaDetailsScreen';
