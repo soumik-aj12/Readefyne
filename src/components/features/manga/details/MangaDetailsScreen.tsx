@@ -18,6 +18,27 @@ import type { RootStackParamList } from '@/navigation/types';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'MangaDetails'>;
 
+function DetailsHeader({ onBack }: { onBack: () => void }) {
+  const { theme } = useTheme();
+
+  return (
+    <View style={styles.header}>
+      <Pressable
+        onPress={onBack}
+        hitSlop={12}
+        accessibilityRole="button"
+        accessibilityLabel="Go back"
+      >
+        <MaterialIcon name="arrow-left" size={28} color={theme.colors.text} />
+      </Pressable>
+
+      <Text variant="titleLarge">Details</Text>
+
+      <View style={styles.headerSpacer} />
+    </View>
+  );
+}
+
 export function MangaDetailsScreen({ route, navigation }: Props) {
   const { manga, loading, error } = useManga(route.params.mangaId);
   const { theme } = useTheme();
@@ -34,7 +55,11 @@ export function MangaDetailsScreen({ route, navigation }: Props) {
   if (loading) {
     return (
       <Screen>
-        <Text variant="bodyLarge">Loading manga...</Text>
+        <DetailsHeader onBack={() => navigation.goBack()} />
+
+        <View style={styles.stateContainer}>
+          <Text variant="headlineMedium">Loading manga...</Text>
+        </View>
       </Screen>
     );
   }
@@ -42,11 +67,21 @@ export function MangaDetailsScreen({ route, navigation }: Props) {
   if (error) {
     return (
       <Screen>
-        <Text variant="headlineMedium">Something went wrong</Text>
+        <DetailsHeader onBack={() => navigation.goBack()} />
 
-        <Text variant="bodyMedium" color="secondary">
-          {error.message}
-        </Text>
+        <View style={styles.stateContainer}>
+          <MaterialIcon
+            name="alert-circle-outline"
+            size={48}
+            color={theme.colors.error}
+          />
+
+          <Text variant="headlineMedium">Something went wrong</Text>
+
+          <Text variant="bodyMedium" color="secondary">
+            {error.message}
+          </Text>
+        </View>
       </Screen>
     );
   }
@@ -54,7 +89,21 @@ export function MangaDetailsScreen({ route, navigation }: Props) {
   if (!manga) {
     return (
       <Screen>
-        <Text variant="headlineMedium">Manga not found</Text>
+        <DetailsHeader onBack={() => navigation.goBack()} />
+
+        <View style={styles.stateContainer}>
+          <MaterialIcon
+            name="book-off-outline"
+            size={48}
+            color={theme.colors.textSecondary}
+          />
+
+          <Text variant="headlineMedium">Manga not found</Text>
+
+          <Text variant="bodyMedium" color="secondary">
+            This manga may have been removed or is no longer available.
+          </Text>
+        </View>
       </Screen>
     );
   }
@@ -225,7 +274,9 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     justifyContent: 'space-between',
   },
-
+  headerSpacer: {
+    width: 28,
+  },
   hero: {
     flexDirection: 'row',
     gap: 20,
@@ -242,7 +293,13 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
     gap: 8,
   },
-
+  stateContainer: {
+    flex: 1,
+    justifyContent: 'center',
+    alignItems: 'center',
+    gap: 12,
+    paddingHorizontal: 24,
+  },
   rating: {
     flexDirection: 'row',
     alignItems: 'center',

@@ -1,7 +1,10 @@
 import type { Manga } from './manga.types';
 
-import { soloLeveling } from './manga.mock';
-
+import { naruto, soloLeveling } from './manga.mock';
+export const mangaList: Manga[] = [
+  soloLeveling,
+  naruto,
+];
 export interface MangaRepository {
   getById(id: string): Promise<Manga | null>;
 
@@ -10,14 +13,11 @@ export interface MangaRepository {
 
 export const mangaRepository: MangaRepository = {
   async getById(id) {
-    if (id === soloLeveling.id) {
-      return soloLeveling;
-    }
-
+    return mangaList.find((manga) => manga.id === id) ?? null;
     return null;
   },
 
   async getAll() {
-    return [soloLeveling];
+    return mangaList;
   },
 };

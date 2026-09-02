@@ -1,16 +1,25 @@
 import { Manga } from '@/domain/manga/manga.types';
 import type { ContinueReadingItem } from './Home.types';
-import { soloLeveling } from '@/domain/manga/manga.mock';
+import { soloLeveling,naruto } from '@/domain/manga/manga.mock';
 
 export const continueReading: ContinueReadingItem[] = [
   {
     manga: soloLeveling,
-
     progress: {
       mangaId: soloLeveling.id,
       chapterId: 'solo-leveling-182',
       chapterNumber: 182,
       progress: 0.76,
+    },
+  },
+
+  {
+    manga: naruto,
+    progress: {
+      mangaId: naruto.id,
+      chapterId: 'naruto-650',
+      chapterNumber: 650,
+      progress: 0.42,
     },
   },
 ];

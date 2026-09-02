@@ -13,7 +13,6 @@ export const soloLeveling: Manga = {
   cover: 'https://i.imgur.com/tGbaZCY.jpeg',
 
   author: 'Chugong',
-
   artist: 'Jang Sung-rak',
 
   description:
@@ -41,17 +40,49 @@ export const soloLeveling: Manga = {
 
       return {
         id: `solo-leveling-${number}`,
-
         number,
-
         title: `Chapter ${number}`,
-
         pages: 30,
-
         isRead: number < 180,
-
         isDownloaded: false,
       };
     },
+  ),
+};
+
+export const naruto: Manga = {
+  id: 'naruto',
+  title: 'Naruto',
+  cover: 'https://i.imgur.com/k9vxTgt.jpeg',
+
+  author: 'Masashi Kishimoto',
+  artist: 'Masashi Kishimoto',
+
+  rating: 5.0,
+
+  genres: [
+    'Action',
+    'Adventure',
+    'Martial Arts',
+    'Shounen',
+  ],
+
+  status: 'completed',
+  type: 'manga',
+  sourceId: 'mock',
+
+  description:
+    'Naruto Uzumaki, a young ninja with an enormous amount of potential, dreams of becoming the strongest ninja and earning the respect of his village.',
+
+  chapters: Array.from(
+    { length: 700 },
+    (_, index) => ({
+      id: `naruto-${index + 1}`,
+      number: index + 1,
+      title: `Chapter ${index + 1}`,
+      pages: 20,
+      isRead: false,
+      isDownloaded: false,
+    }),
   ),
 };
