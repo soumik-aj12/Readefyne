@@ -9,7 +9,7 @@ export const darkTheme = {
     background: colors.navy900,
     surface: colors.navy700,
     surfaceHigh: colors.navy600,
-
+    surfaceVariant: colors.surfaceVariant,
     primary: colors.teal,
     secondary: colors.blue,
     tertiary: colors.emerald,

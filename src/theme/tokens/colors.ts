@@ -20,9 +20,12 @@ export const colors = {
   // Borders
   border: '#3D4949',
 
+  //Surface
+  surfaceVariant: '#1A222C',
+
   // Utility
   white: '#FFFFFF',
   black: '#000000',
-  error: '#FFB4AB',
+  error: '#ff6e5e',
   transparent: 'transparent',
 } as const;
