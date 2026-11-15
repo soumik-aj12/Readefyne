@@ -155,7 +155,7 @@ export function MangaDetailsHeader({
       )}
 
       {/* Chapters heading */}
-      <View style={styles.chaptersHeader}>
+      {/* <View style={styles.chaptersHeader}>
         <Text variant="titleLarge">
           Chapters
         </Text>
@@ -163,7 +163,7 @@ export function MangaDetailsHeader({
         <Text variant="bodySmall">
           {manga.chapters.length} chapters
         </Text>
-      </View>
+      </View> */}
     </View>
   );
 }

@@ -7,11 +7,16 @@ import { useTheme } from '@/theme/ThemeProvider';
 import type { ChapterToolbarProps } from './ChapterToolbar.types';
 import { styles } from './ChapterToolbar.styles';
 
+import { ChapterRangeSelector } from '@/components/composites/ChapterRangeSelector';
+
 export function ChapterToolbar({
   chapterCount,
   searchQuery,
   onSearchChange,
   onJumpPress,
+  ranges,
+  selectedRangeId,
+  onRangeChange,
 }: ChapterToolbarProps) {
   const { theme } = useTheme();
 
@@ -22,6 +27,12 @@ export function ChapterToolbar({
 
         <Text variant="bodySmall">{chapterCount} chapters</Text>
       </View>
+
+      <ChapterRangeSelector
+        ranges={ranges}
+        selectedRangeId={selectedRangeId}
+        onSelect={onRangeChange}
+      />
 
       <View
         style={[

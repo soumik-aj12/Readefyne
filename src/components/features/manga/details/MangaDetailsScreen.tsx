@@ -1,23 +1,30 @@
-import { FlashList, type FlashListRef } from '@shopify/flash-list';
+import { useRef, useState, useMemo, useEffect } from 'react';
 
-import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { ActivityIndicator, Pressable, View } from 'react-native';
+import { SafeAreaView } from 'react-native-safe-area-context';
+import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import MaterialIcon from '@react-native-vector-icons/material-design-icons';
 
-import { ChapterRow } from '@/components/composites/ChapterRow';
-import { MangaDetailsHeader } from '@/components/features/manga/details/MangaDetailsHeader';
-import { Text } from '@/components/primitives/Text';
-import { useTheme } from '@/theme/ThemeProvider';
+import { FlashList, type FlashListRef } from '@shopify/flash-list';
 
 import type { MangaChapter } from '@/domain/manga/manga.types';
-
 import type { RootStackParamList } from '@/navigation/types';
 
 import { styles } from './MangaDetailsScreen.styles';
+
 import { useManga } from '../hooks/useManga';
+import { useTheme } from '@/theme/ThemeProvider';
+
+import { MangaDetailsHeader } from '@/components/features/manga/details/MangaDetailsHeader';
+import { Text } from '@/components/primitives/Text';
+import { ChapterRow } from '@/components/composites/ChapterRow';
 import { ChapterToolbar } from '@/components/composites/ChapterToolbar/ChapterToolbar';
-import { useRef, useState } from 'react';
 import { ChapterJumpModal } from '@/components/composites/ChapterJumpModal/ChapterJumpModal';
+import {
+  createChapterRanges,
+  getChapterRange,
+  type ChapterRange,
+} from '../utils/chapterRange.utils';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'MangaDetails'>;
 
@@ -32,70 +39,78 @@ export function MangaDetailsScreen({ route, navigation }: Props) {
 
   const [jumpChapter, setJumpChapter] = useState('');
 
-  const filteredChapters = manga?.chapters.filter(chapter => {
+  const [selectedRangeId, setSelectedRangeId] = useState<string | null>(null);
+
+  const [pendingJumpChapter, setPendingJumpChapter] = useState<number | null>(
+    null,
+  );
+
+  const chapterRanges = useMemo(
+    () =>
+      createChapterRanges(manga?.chapters.map(chapter => chapter.number) ?? []),
+    [manga?.chapters],
+  );
+  const activeRange =
+    chapterRanges.find(range => range.id === selectedRangeId) ??
+    chapterRanges[0];
+
+  const filteredChapters = useMemo(() => {
+    if (!manga || !activeRange) {
+      return [];
+    }
+
     const query = searchQuery.trim().toLowerCase();
 
-    if (!query) {
-      return true;
-    }
+    return manga.chapters.filter(chapter => {
+      const belongsToRange =
+        chapter.number >= activeRange.start &&
+        chapter.number <= activeRange.end;
 
-    return (
-      String(chapter.number).includes(query) ||
-      chapter.title?.toLowerCase().includes(query)
-    );
-  });
+      if (!belongsToRange) {
+        return false;
+      }
 
-  const handleJumpPress = () => {
-    console.log('Jump to chapter');
-    setJumpChapter('');
-    setJumpModalVisible(true);
-  };
+      if (!query) {
+        return true;
+      }
 
-  const handleJumpConfirm = () => {
-    if (!manga) {
+      return (
+        String(chapter.number).includes(query) ||
+        chapter.title?.toLowerCase().includes(query) === true
+      );
+    });
+  }, [manga, activeRange, searchQuery]);
+
+  useEffect(() => {
+    if (pendingJumpChapter === null) {
       return;
     }
 
-    const chapterNumber = Number(jumpChapter);
-
-    console.log('Jump requested:', chapterNumber);
-
-    if (
-      !Number.isInteger(chapterNumber) ||
-      chapterNumber < 1 ||
-      chapterNumber > manga.chapters.length
-    ) {
-      console.log('Invalid chapter number');
-      return;
-    }
-
-    const index = manga.chapters.findIndex(
-      chapter => chapter.number === chapterNumber,
+    const index = filteredChapters.findIndex(
+      chapter => chapter.number === pendingJumpChapter,
     );
-
-    console.log('Found chapter:', manga.chapters[index]);
-    console.log('Array index:', index);
-    console.log('Total chapters:', manga.chapters.length);
 
     if (index < 0) {
-      console.log('Chapter not found');
       return;
     }
 
-    setSearchQuery('');
-    setJumpModalVisible(false);
-
-    requestAnimationFrame(() => {
-      console.log('🚀 Attempting scroll:', index);
-
-      console.log('📋 FlashList ref:', listRef.current !== null);
-
+    const frame = requestAnimationFrame(() => {
       listRef.current?.scrollToIndex({
         index,
         animated: true,
         viewPosition: 0.3,
       });
+
+      setPendingJumpChapter(null);
     });
+
+    return () => cancelAnimationFrame(frame);
+  }, [pendingJumpChapter, filteredChapters]);
+
+  const handleJumpPress = () => {
+    console.log('Jump to chapter');
+    setJumpChapter('');
+    setJumpModalVisible(true);
   };
 
   const handleChapterPress = (chapter: MangaChapter) => {
@@ -108,6 +123,46 @@ export function MangaDetailsScreen({ route, navigation }: Props) {
     console.log(`Continue reading ${manga?.title}`);
 
     // Reader navigation will go here later.
+  };
+
+  const handleJumpCancel = () => {
+    setJumpModalVisible(false);
+    setJumpChapter('');
+  };
+
+  const handleRangeChange = (range: ChapterRange) => {
+    setSelectedRangeId(range.id);
+  };
+
+  const handleJumpConfirm = () => {
+    if (!manga) {
+      return;
+    }
+
+    const chapterNumber = Number(jumpChapter);
+
+    if (!Number.isInteger(chapterNumber) || chapterNumber < 1) {
+      return;
+    }
+
+    const targetChapter = manga.chapters.find(
+      chapter => chapter.number === chapterNumber,
+    );
+
+    if (!targetChapter) {
+      return;
+    }
+
+    const targetRange = getChapterRange(chapterNumber, chapterRanges);
+
+    if (!targetRange) {
+      return;
+    }
+
+    setSearchQuery('');
+    setSelectedRangeId(targetRange.id);
+    setPendingJumpChapter(chapterNumber);
+    setJumpModalVisible(false);
   };
 
   /*
@@ -211,13 +266,9 @@ export function MangaDetailsScreen({ route, navigation }: Props) {
   }
 
   return (
-    <View
-      style={[
-        styles.container,
-        {
-          backgroundColor: theme.colors.background,
-        },
-      ]}
+    <SafeAreaView
+      style={[styles.container, { backgroundColor: theme.colors.background }]}
+      edges={['top', 'left', 'right']}
     >
       <FlashList<MangaChapter>
         ref={listRef}
@@ -239,24 +290,25 @@ export function MangaDetailsScreen({ route, navigation }: Props) {
               searchQuery={searchQuery}
               onSearchChange={setSearchQuery}
               onJumpPress={handleJumpPress}
+              ranges={chapterRanges}
+              selectedRangeId={activeRange?.id ?? null}
+              onRangeChange={handleRangeChange}
             />
           </>
         }
         contentContainerStyle={styles.listContent}
         showsVerticalScrollIndicator={false}
       />
+
       <ChapterJumpModal
         visible={jumpModalVisible}
         chapterCount={manga.chapters.length}
         value={jumpChapter}
         onChangeText={setJumpChapter}
-        onCancel={() => {
-          setJumpModalVisible(false);
-          setJumpChapter('');
-        }}
+        onCancel={handleJumpCancel}
         onConfirm={handleJumpConfirm}
       />
-    </View>
+    </SafeAreaView>
   );
 }
 
