@@ -114,10 +114,13 @@ export function MangaDetailsScreen({ route, navigation }: Props) {
   };
 
   const handleChapterPress = (chapter: MangaChapter) => {
-    console.log(`Opening ${manga?.title} - Chapter ${chapter.number}`);
+  if (!manga) return;
 
-    // Reader navigation will go here later.
-  };
+  navigation.navigate('Reader', {
+    mangaId: manga.id,
+    chapterId: chapter.id,
+  });
+};
 
   const handleContinueReading = () => {
     console.log(`Continue reading ${manga?.title}`);

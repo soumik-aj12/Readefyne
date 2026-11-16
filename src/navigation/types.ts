@@ -1,8 +1,11 @@
 export type RootStackParamList = {
   MainTabs: undefined;
-
   MangaDetails: {
     mangaId: string;
+  };
+  Reader: {
+    mangaId: string;
+    chapterId: string;
   };
 };
 
