@@ -9,19 +9,28 @@ import type { RootStackParamList } from '@/navigation/types';
 import { useManga } from '@/components/features/manga/hooks/useManga';
 import { getMockChapterPages } from '../mocks/chapterPages.mock';
 import { ReaderViewport } from '../components/ReaderViewPort';
+import { useReaderProgress } from '../hooks/useReaderProgress';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Reader'>;
 
 export function ReaderScreen({ route, navigation }: Props) {
   const { theme } = useTheme();
 
-  const { manga, loading, error } = useManga(
-    route.params.mangaId,
-  );
+  const { manga, loading, error } = useManga(route.params.mangaId);
 
   const chapter = manga?.chapters.find(
     item => item.id === route.params.chapterId,
   );
+
+  const pages = getMockChapterPages(chapter?.id ?? '');
+
+  const { currentPage, progressPercentage, handlePageChange } =
+    useReaderProgress({
+      mangaId: route.params.mangaId,
+      chapterId: route.params.chapterId,
+      chapterNumber: chapter?.number ?? 0,
+      totalPages: pages.length,
+    });
 
   if (loading) {
     return (
@@ -33,10 +42,7 @@ export function ReaderScreen({ route, navigation }: Props) {
           alignItems: 'center',
         }}
       >
-        <ActivityIndicator
-          size="large"
-          color={theme.colors.primary}
-        />
+        <ActivityIndicator size="large" color={theme.colors.primary} />
 
         <Text variant="bodyMedium" style={{ marginTop: 12 }}>
           Preparing your reading experience...
@@ -82,18 +88,13 @@ export function ReaderScreen({ route, navigation }: Props) {
           style={{ marginTop: 24 }}
           accessibilityRole="button"
         >
-          <Text
-            variant="labelLarge"
-            style={{ color: theme.colors.primary }}
-          >
+          <Text variant="labelLarge" style={{ color: theme.colors.primary }}>
             Go back
           </Text>
         </Pressable>
       </SafeAreaView>
     );
   }
-
-  const pages = getMockChapterPages(chapter.id);
 
   return (
     <SafeAreaView
@@ -120,11 +121,7 @@ export function ReaderScreen({ route, navigation }: Props) {
           accessibilityRole="button"
           accessibilityLabel="Close reader"
         >
-          <MaterialIcon
-            name="arrow-left"
-            size={26}
-            color={theme.colors.text}
-          />
+          <MaterialIcon name="arrow-left" size={26} color={theme.colors.text} />
         </Pressable>
 
         <View style={{ flex: 1, marginLeft: 16 }}>
@@ -144,25 +141,53 @@ export function ReaderScreen({ route, navigation }: Props) {
       </View>
 
       {/* Vertical reading viewport */}
-      <ReaderViewport 
-      pages={pages} />
+      <ReaderViewport pages={pages} onPageChange={handlePageChange} />
 
-      {/* Temporary reader footer */}
       <View
         style={{
-          minHeight: 38,
-          justifyContent: 'center',
-          alignItems: 'center',
+          paddingHorizontal: 20,
+          paddingVertical: 12,
           borderTopWidth: 1,
           borderTopColor: theme.colors.surfaceVariant,
+          gap: 8,
         }}
       >
-        <Text
-          variant="labelSmall"
-          style={{ color: theme.colors.textSecondary }}
+        <View
+          style={{
+            height: 4,
+            backgroundColor: theme.colors.surfaceVariant,
+            borderRadius: 4,
+            overflow: 'hidden',
+          }}
         >
-          VERTICAL SCROLL · {pages.length} SAMPLE PAGES
-        </Text>
+          <View
+            style={{
+              width: `${progressPercentage}%`,
+              height: '100%',
+              backgroundColor: theme.colors.primary,
+              borderRadius: 4,
+            }}
+          />
+        </View>
+
+        <View
+          style={{
+            flexDirection: 'row',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+          }}
+        >
+          <Text variant="labelSmall">
+            Page {currentPage} / {pages.length}
+          </Text>
+
+          <Text
+            variant="labelSmall"
+            style={{ color: theme.colors.textSecondary }}
+          >
+            {progressPercentage}% completed
+          </Text>
+        </View>
       </View>
     </SafeAreaView>
   );
