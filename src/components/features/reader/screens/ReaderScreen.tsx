@@ -1,3 +1,5 @@
+/* eslint-disable @typescript-eslint/no-unused-vars */
+/* eslint-disable react-native/no-inline-styles */
 import type { NativeStackScreenProps } from '@react-navigation/native-stack';
 import { ActivityIndicator, Pressable, View } from 'react-native';
 import MaterialIcon from '@react-native-vector-icons/material-design-icons';
@@ -10,10 +12,26 @@ import { useManga } from '@/components/features/manga/hooks/useManga';
 import { getMockChapterPages } from '../mocks/chapterPages.mock';
 import { ReaderViewport } from '../components/ReaderViewPort';
 import { useReaderProgress } from '../hooks/useReaderProgress';
+//import { readingProgressRepository } from '@/infrastructure/database/repositories/SQLiteReadingProgressRepository';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Reader'>;
 
 export function ReaderScreen({ route, navigation }: Props) {
+  const testProgress = {
+    mangaId: 'test-manga',
+    chapterId: 'test-chapter-1',
+    chapterNumber: 1,
+    pageNumber: 3,
+    totalPages: 10,
+    progress: 0.3,
+    lastReadAt: new Date().toISOString(),
+  };
+
+  // readingProgressRepository.save(testProgress);
+
+  // const savedProgress = readingProgressRepository.getByMangaId('test-manga');
+
+  // console.log('Saved progress:', savedProgress);
   const { theme } = useTheme();
 
   const { manga, loading, error } = useManga(route.params.mangaId);
@@ -24,13 +42,19 @@ export function ReaderScreen({ route, navigation }: Props) {
 
   const pages = getMockChapterPages(chapter?.id ?? '');
 
-  const { currentPage, progressPercentage, handlePageChange } =
-    useReaderProgress({
-      mangaId: route.params.mangaId,
-      chapterId: route.params.chapterId,
-      chapterNumber: chapter?.number ?? 0,
-      totalPages: pages.length,
-    });
+  const {
+    currentPage,
+    progress,
+    progressPercentage,
+    handlePageChange,
+    isLoaded,
+  } = useReaderProgress({
+    mangaId: manga?.id ?? '',
+    chapterId: chapter?.id ?? '',
+    chapterNumber: chapter?.number ?? 0,
+    totalPages: pages.length,
+    enabled: !!manga && !!chapter && !loading && !error,
+  });
 
   if (loading) {
     return (
@@ -141,7 +165,11 @@ export function ReaderScreen({ route, navigation }: Props) {
       </View>
 
       {/* Vertical reading viewport */}
-      <ReaderViewport pages={pages} onPageChange={handlePageChange} />
+      <ReaderViewport
+        pages={pages}
+        onPageChange={handlePageChange}
+        initialPage={isLoaded ? currentPage : 1}
+      />
 
       <View
         style={{

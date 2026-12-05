@@ -10,17 +10,12 @@ interface UseMangaResult {
   error: Error | null;
 }
 
-export function useManga(
-  mangaId: string,
-): UseMangaResult {
-  const [manga, setManga] =
-    useState<Manga | null>(null);
+export function useManga(mangaId: string): UseMangaResult {
+  const [manga, setManga] = useState<Manga | null>(null);
 
-  const [loading, setLoading] =
-    useState(true);
+  const [loading, setLoading] = useState(true);
 
-  const [error, setError] =
-    useState<Error | null>(null);
+  const [error, setError] = useState<Error | null>(null);
 
   useEffect(() => {
     let mounted = true;
@@ -29,10 +24,7 @@ export function useManga(
       try {
         setLoading(true);
 
-        const result =
-          await mangaRepository.getById(
-            mangaId,
-          );
+        const result = await mangaRepository.getById(mangaId);
 
         if (!mounted) {
           return;
@@ -45,11 +37,7 @@ export function useManga(
         }
 
         setError(
-          err instanceof Error
-            ? err
-            : new Error(
-                'Failed to load manga',
-              ),
+          err instanceof Error ? err : new Error('Failed to load manga'),
         );
       } finally {
         if (mounted) {

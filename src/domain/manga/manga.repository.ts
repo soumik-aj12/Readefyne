@@ -14,7 +14,6 @@ export interface MangaRepository {
 export const mangaRepository: MangaRepository = {
   async getById(id) {
     return mangaList.find((manga) => manga.id === id) ?? null;
-    return null;
   },
 
   async getAll() {

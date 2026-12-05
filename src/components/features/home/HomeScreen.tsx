@@ -18,6 +18,7 @@ import { useNavigation } from '@react-navigation/native';
 
 import type { RootStackParamList } from '@/navigation/types';
 import { ContinueReadingItem } from './Home.types';
+import { testDatabase } from '@/test/testDb';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -25,6 +26,9 @@ export function HomeScreen() {
   const { theme } = useTheme();
   const [search, setSearch] = useState('');
   const navigation = useNavigation<NavigationProp>();
+
+  console.log("HomeScreen rendered");
+  testDatabase();
 
   const renderContinueReading = ({ item }: { item: ContinueReadingItem }) => (
     <MangaCard
