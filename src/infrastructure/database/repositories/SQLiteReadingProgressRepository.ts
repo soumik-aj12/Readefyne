@@ -1,4 +1,4 @@
-import { ReadingProgressRepository } from '@/domain/reading/reading.repository';
+import { ReadingProgressRepository } from '@/domain/reading/readingProgress.repository';
 import { database } from '../database';
 import { ReadingProgress } from '@/domain/reading/reading.types';
 
@@ -51,6 +51,15 @@ function mapRowToProgress(row: ReadingProgressRow): ReadingProgress {
 class SQLiteReadingProgressRepository implements ReadingProgressRepository {
   constructor() {
     ensureTable();
+  }
+  getAll(): ReadingProgress[] {
+    const result = database.execute<ReadingProgressRow>(
+      `SELECT *
+     FROM reading_progress
+     ORDER BY last_read_at DESC`,
+    );
+
+    return result.rows._array.map(mapRowToProgress);
   }
 
   getByMangaId(mangaId: string): ReadingProgress | null {

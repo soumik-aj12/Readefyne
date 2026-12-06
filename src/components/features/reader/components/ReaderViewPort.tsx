@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { FlashList, FlashListRef } from '@shopify/flash-list';
 import { Image, View, type ViewToken } from 'react-native';
 
@@ -20,6 +20,26 @@ export function ReaderViewport({
   onPageChange,
 }: ReaderViewportProps) {
   const pendingRestorePage = useRef<number | null>(null);
+  const listRef = useRef<FlashListRef<ReaderPage>>(null);
+  const [hasListLoaded, setHasListLoaded] = useState(false);
+
+  useEffect(() => {
+    if (!hasListLoaded) {
+      return;
+    }
+
+    if (initialPage <= 1) {
+      pendingRestorePage.current = null;
+      return;
+    }
+
+    pendingRestorePage.current = initialPage;
+
+    listRef.current?.scrollToIndex({
+      index: initialPage - 1,
+      animated: false,
+    });
+  }, [initialPage, hasListLoaded]);
 
   const handleViewableItemsChanged = useCallback(
     ({ viewableItems }: { viewableItems: ViewToken<ReaderPage>[] }) => {
@@ -53,31 +73,15 @@ export function ReaderViewport({
       }
 
       onPageChange(firstVisiblePage.item.pageNumber);
-      
     },
     [onPageChange],
   );
-
-  const listRef = useRef<FlashListRef<ReaderPage>>(null);
-
-  useEffect(() => {
-    if (initialPage <= 1) {
-      pendingRestorePage.current = null;
-      return;
-    }
-
-    pendingRestorePage.current = initialPage;
-
-    listRef.current?.scrollToIndex({
-      index: initialPage - 1,
-      animated: false,
-    });
-  }, [initialPage]);
 
   return (
     <FlashList<ReaderPage>
       style={{ flex: 1 }}
       data={pages}
+      onLoad={() => setHasListLoaded(true)}
       keyExtractor={item => item.id}
       renderItem={({ item }) => (
         <Image

@@ -1,3 +1,4 @@
+/* eslint-disable react-native/no-inline-styles */
 import { useState } from 'react';
 import { ScrollView, View } from 'react-native';
 import { FlashList } from '@shopify/flash-list';
@@ -6,7 +7,7 @@ import { MangaCard } from '@components/composites/MangaCard';
 
 import { Text } from '@components/primitives/Text';
 
-import { continueReading, trending } from './Home.mock';
+import { trending } from './Home.mock';
 import type { Manga } from '@/domain/manga/manga.types';
 
 import { useTheme } from '@/theme/ThemeProvider';
@@ -18,7 +19,8 @@ import { useNavigation } from '@react-navigation/native';
 
 import type { RootStackParamList } from '@/navigation/types';
 import { ContinueReadingItem } from './Home.types';
-import { testDatabase } from '@/test/testDb';
+
+import { useContinueReading } from './hooks/useContinueReading';
 
 type NavigationProp = NativeStackNavigationProp<RootStackParamList>;
 
@@ -27,8 +29,9 @@ export function HomeScreen() {
   const [search, setSearch] = useState('');
   const navigation = useNavigation<NavigationProp>();
 
-  console.log("HomeScreen rendered");
-  testDatabase();
+  console.log('HomeScreen rendered');
+
+  const { items: continueReadingItems, loading: continueReadingLoading } = useContinueReading();
 
   const renderContinueReading = ({ item }: { item: ContinueReadingItem }) => (
     <MangaCard
@@ -38,8 +41,9 @@ export function HomeScreen() {
       rating={item.manga.rating ?? 0}
       progress={item.progress.progress}
       onPress={() =>
-        navigation.navigate('MangaDetails', {
+        navigation.navigate('Reader', {
           mangaId: item.manga.id,
+          chapterId: item.progress.chapterId,
         })
       }
     />
@@ -68,6 +72,23 @@ export function HomeScreen() {
     );
   };
 
+  if (continueReadingLoading) {
+    return (
+      <Screen>
+        <View
+          style={{
+            flex: 1,
+            justifyContent: 'center',
+            alignItems: 'center',
+          }}
+        > 
+          <Text variant="bodyLarge" color="secondary">
+            Loading...
+          </Text>
+        </View>
+      </Screen>
+    );
+  }
   return (
     <Screen>
       <ScrollView
@@ -95,7 +116,7 @@ export function HomeScreen() {
 
           <FlashList<ContinueReadingItem>
             horizontal
-            data={continueReading}
+            data={continueReadingItems}
             renderItem={renderContinueReading}
             keyExtractor={item => item.manga.id}
             showsHorizontalScrollIndicator={false}

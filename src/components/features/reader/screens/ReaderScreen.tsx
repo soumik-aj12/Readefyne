@@ -17,21 +17,6 @@ import { useReaderProgress } from '../hooks/useReaderProgress';
 type Props = NativeStackScreenProps<RootStackParamList, 'Reader'>;
 
 export function ReaderScreen({ route, navigation }: Props) {
-  const testProgress = {
-    mangaId: 'test-manga',
-    chapterId: 'test-chapter-1',
-    chapterNumber: 1,
-    pageNumber: 3,
-    totalPages: 10,
-    progress: 0.3,
-    lastReadAt: new Date().toISOString(),
-  };
-
-  // readingProgressRepository.save(testProgress);
-
-  // const savedProgress = readingProgressRepository.getByMangaId('test-manga');
-
-  // console.log('Saved progress:', savedProgress);
   const { theme } = useTheme();
 
   const { manga, loading, error } = useManga(route.params.mangaId);
@@ -42,19 +27,14 @@ export function ReaderScreen({ route, navigation }: Props) {
 
   const pages = getMockChapterPages(chapter?.id ?? '');
 
-  const {
-    currentPage,
-    progress,
-    progressPercentage,
-    handlePageChange,
-    isLoaded,
-  } = useReaderProgress({
-    mangaId: manga?.id ?? '',
-    chapterId: chapter?.id ?? '',
-    chapterNumber: chapter?.number ?? 0,
-    totalPages: pages.length,
-    enabled: !!manga && !!chapter && !loading && !error,
-  });
+  const { currentPage, progressPercentage, handlePageChange, isLoaded } =
+    useReaderProgress({
+      mangaId: manga?.id ?? '',
+      chapterId: chapter?.id ?? '',
+      chapterNumber: chapter?.number ?? 0,
+      totalPages: pages.length,
+      enabled: !!manga && !!chapter && !loading && !error,
+    });
 
   if (loading) {
     return (
