@@ -1,6 +1,7 @@
+/* eslint-disable react-native/no-inline-styles */
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { FlashList, FlashListRef } from '@shopify/flash-list';
-import { Image, View, type ViewToken } from 'react-native';
+import { Image, Pressable, View, type ViewToken } from 'react-native';
 
 import type { ReaderPage } from '../types/reader.types';
 
@@ -8,16 +9,19 @@ interface ReaderViewportProps {
   initialPage: number;
   pages: ReaderPage[];
   onPageChange: (pageNumber: number) => void;
+  onToggleControls: () => void;
 }
 
 const viewabilityConfig = {
-  viewAreaCoveragePercentThreshold: 50,
+  itemVisiblePercentThreshold: 20,
+  minimumViewTime: 100
 };
 
 export function ReaderViewport({
   initialPage,
   pages,
   onPageChange,
+  onToggleControls,
 }: ReaderViewportProps) {
   const pendingRestorePage = useRef<number | null>(null);
   const listRef = useRef<FlashListRef<ReaderPage>>(null);
@@ -79,21 +83,24 @@ export function ReaderViewport({
 
   return (
     <FlashList<ReaderPage>
+      ref={listRef}
       style={{ flex: 1 }}
       data={pages}
       onLoad={() => setHasListLoaded(true)}
       keyExtractor={item => item.id}
       renderItem={({ item }) => (
-        <Image
-          source={item.source}
-          resizeMode="contain"
-          accessibilityLabel={`Page ${item.pageNumber}`}
-          style={{
-            width: '100%',
-            aspectRatio: item.aspectRatio,
-            backgroundColor: '#050A14',
-          }}
-        />
+        <Pressable onPress={onToggleControls}>
+          <Image
+            source={item.source}
+            resizeMode="contain"
+            accessibilityLabel={`Page ${item.pageNumber}`}
+            style={{
+              width: '100%',
+              aspectRatio: item.aspectRatio,
+              backgroundColor: '#050A14',
+            }}
+          />
+        </Pressable>
       )}
       ItemSeparatorComponent={PageSeparator}
       ListFooterComponent={ReaderFooter}

@@ -12,12 +12,21 @@ import { useManga } from '@/components/features/manga/hooks/useManga';
 import { getMockChapterPages } from '../mocks/chapterPages.mock';
 import { ReaderViewport } from '../components/ReaderViewPort';
 import { useReaderProgress } from '../hooks/useReaderProgress';
-//import { readingProgressRepository } from '@/infrastructure/database/repositories/SQLiteReadingProgressRepository';
+import { useState } from 'react';
+
+import { ReaderProgress } from '../components/ReaderProgress';
+import { ReaderHeader } from '../components/ReaderHeader';
 
 type Props = NativeStackScreenProps<RootStackParamList, 'Reader'>;
 
 export function ReaderScreen({ route, navigation }: Props) {
   const { theme } = useTheme();
+
+  const [controlsVisible, setControlsVisible] = useState(true);
+
+  const toggleControls = () => {
+    setControlsVisible(visible => !visible);
+  };
 
   const { manga, loading, error } = useManga(route.params.mangaId);
 
@@ -109,94 +118,34 @@ export function ReaderScreen({ route, navigation }: Props) {
       edges={['top', 'left', 'right', 'bottom']}
     >
       {/* Reader header */}
-      <View
-        style={{
-          height: 58,
-          flexDirection: 'row',
-          alignItems: 'center',
-          paddingHorizontal: 16,
-          borderBottomWidth: 1,
-          borderBottomColor: theme.colors.surfaceVariant,
-        }}
-      >
-        <Pressable
-          onPress={navigation.goBack}
-          hitSlop={12}
-          accessibilityRole="button"
-          accessibilityLabel="Close reader"
-        >
-          <MaterialIcon name="arrow-left" size={26} color={theme.colors.text} />
-        </Pressable>
-
-        <View style={{ flex: 1, marginLeft: 16 }}>
-          <Text variant="titleMedium" numberOfLines={1}>
-            {manga.title}
-          </Text>
-
-          <Text
-            variant="bodySmall"
-            style={{ color: theme.colors.textSecondary }}
-            numberOfLines={1}
-          >
-            Chapter {chapter.number}
-            {chapter.title ? ` · ${chapter.title}` : ''}
-          </Text>
-        </View>
-      </View>
+      {controlsVisible && (
+        <ReaderHeader
+          mangaTitle={manga.title}
+          chapterNumber={chapter.number}
+          {...(chapter.title ? { chapterTitle: chapter.title } : {})}
+          onClose={navigation.goBack}
+          textColor={theme.colors.text}
+          secondaryTextColor={theme.colors.textSecondary}
+          borderColor={theme.colors.surfaceVariant}
+        />
+      )}
 
       {/* Vertical reading viewport */}
       <ReaderViewport
         pages={pages}
         onPageChange={handlePageChange}
         initialPage={isLoaded ? currentPage : 1}
+        onToggleControls={toggleControls}
       />
 
-      <View
-        style={{
-          paddingHorizontal: 20,
-          paddingVertical: 12,
-          borderTopWidth: 1,
-          borderTopColor: theme.colors.surfaceVariant,
-          gap: 8,
-        }}
-      >
-        <View
-          style={{
-            height: 4,
-            backgroundColor: theme.colors.surfaceVariant,
-            borderRadius: 4,
-            overflow: 'hidden',
-          }}
-        >
-          <View
-            style={{
-              width: `${progressPercentage}%`,
-              height: '100%',
-              backgroundColor: theme.colors.primary,
-              borderRadius: 4,
-            }}
-          />
-        </View>
-
-        <View
-          style={{
-            flexDirection: 'row',
-            justifyContent: 'space-between',
-            alignItems: 'center',
-          }}
-        >
-          <Text variant="labelSmall">
-            Page {currentPage} / {pages.length}
-          </Text>
-
-          <Text
-            variant="labelSmall"
-            style={{ color: theme.colors.textSecondary }}
-          >
-            {progressPercentage}% completed
-          </Text>
-        </View>
-      </View>
+      <ReaderProgress
+        currentPage={currentPage}
+        totalPages={pages.length}
+        progressPercentage={progressPercentage}
+        primaryColor={theme.colors.primary}
+        surfaceColor={theme.colors.surfaceVariant}
+        secondaryTextColor={theme.colors.textSecondary}
+      />
     </SafeAreaView>
   );
 }
