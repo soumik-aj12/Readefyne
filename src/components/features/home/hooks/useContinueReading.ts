@@ -19,7 +19,20 @@ export function useContinueReading() {
         mangaList.map(manga => [manga.id, manga]),
       );
 
-      const continueItems = savedProgress.flatMap(progress => {
+      // Keep only the most recently read chapter per manga.
+      // getAll() already sorts by last_read_at DESC.
+      const seenManga = new Set<string>();
+
+      const latestProgress = savedProgress.filter(progress => {
+        if (seenManga.has(progress.mangaId)) {
+          return false;
+        }
+
+        seenManga.add(progress.mangaId);
+        return true;
+      });
+
+      const continueItems = latestProgress.flatMap(progress => {
         const manga = mangaMap.get(progress.mangaId);
 
         if (!manga) {
