@@ -13,20 +13,6 @@ interface ReadingProgressRow {
   last_read_at: string | null;
 }
 
-function ensureTable(): void {
-  database.execute(`
-    CREATE TABLE IF NOT EXISTS reading_progress (
-      manga_id TEXT PRIMARY KEY NOT NULL,
-      chapter_id TEXT NOT NULL,
-      chapter_number INTEGER NOT NULL,
-      page_number INTEGER,
-      total_pages INTEGER,
-      progress REAL NOT NULL DEFAULT 0,
-      last_read_at TEXT
-    )
-  `);
-}
-
 function mapRowToProgress(row: ReadingProgressRow): ReadingProgress {
   return {
     mangaId: row.manga_id,
@@ -49,9 +35,6 @@ function mapRowToProgress(row: ReadingProgressRow): ReadingProgress {
 }
 
 class SQLiteReadingProgressRepository implements ReadingProgressRepository {
-  constructor() {
-    ensureTable();
-  }
   getAll(): ReadingProgress[] {
     const result = database.execute<ReadingProgressRow>(
       `SELECT *
@@ -64,9 +47,14 @@ class SQLiteReadingProgressRepository implements ReadingProgressRepository {
 
   getByMangaId(mangaId: string): ReadingProgress | null {
     const result = database.execute<ReadingProgressRow>(
-      'SELECT * FROM reading_progress WHERE manga_id = ?',
+      `SELECT *
+     FROM reading_progress
+     WHERE manga_id = ?
+     ORDER BY last_read_at DESC
+     LIMIT 1`,
       [mangaId],
     );
+
     const row = result.rows.item(0);
 
     return row ? mapRowToProgress(row) : null;
@@ -84,7 +72,7 @@ class SQLiteReadingProgressRepository implements ReadingProgressRepository {
         last_read_at
       )
       VALUES (?, ?, ?, ?, ?, ?, ?)
-      ON CONFLICT(manga_id)
+      ON CONFLICT(manga_id, chapter_id)
       DO UPDATE SET
         chapter_id = excluded.chapter_id,
         chapter_number = excluded.chapter_number,

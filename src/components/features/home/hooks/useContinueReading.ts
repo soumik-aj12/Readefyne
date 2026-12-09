@@ -1,3 +1,4 @@
+
 import { useCallback, useState } from 'react';
 import { useFocusEffect } from '@react-navigation/native';
 
@@ -11,13 +12,12 @@ export function useContinueReading() {
 
   const loadContinueReading = useCallback(async () => {
     try {
-      setLoading(true);
-
       const savedProgress = readingProgressRepository.getAll();
-
       const mangaList = await mangaRepository.getAll();
 
-      const mangaMap = new Map(mangaList.map(manga => [manga.id, manga]));
+      const mangaMap = new Map(
+        mangaList.map(manga => [manga.id, manga]),
+      );
 
       const continueItems = savedProgress.flatMap(progress => {
         const manga = mangaMap.get(progress.mangaId);
