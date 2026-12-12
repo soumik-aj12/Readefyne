@@ -60,6 +60,23 @@ class SQLiteReadingProgressRepository implements ReadingProgressRepository {
     return row ? mapRowToProgress(row) : null;
   }
 
+  getByMangaAndChapterId(
+    mangaId: string,
+    chapterId: string,
+  ): ReadingProgress | null {
+    const result = database.execute<ReadingProgressRow>(
+      `SELECT *
+     FROM reading_progress
+     WHERE manga_id = ? AND chapter_id = ?
+     LIMIT 1`,
+      [mangaId, chapterId],
+    );
+
+    const row = result.rows.item(0);
+
+    return row ? mapRowToProgress(row) : null;
+  }
+
   save(progress: ReadingProgress): void {
     database.execute(
       `INSERT INTO reading_progress (

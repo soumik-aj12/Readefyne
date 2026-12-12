@@ -45,6 +45,23 @@ export function ReaderScreen({ route, navigation }: Props) {
       enabled: !!manga && !!chapter && !loading && !error,
     });
 
+  const currentChapterIndex =
+    manga?.chapters.findIndex(item => item.id === route.params.chapterId) ?? -1;
+
+  const previousChapter =
+    currentChapterIndex > 0
+      ? manga?.chapters[currentChapterIndex - 1]
+      : undefined;
+
+  const nextChapter =
+    currentChapterIndex >= 0
+      ? manga?.chapters[currentChapterIndex + 1]
+      : undefined;
+
+  const navigateToChapter = (chapterId: string) => {
+    navigation.setParams({ chapterId });
+  };
+
   if (loading) {
     return (
       <SafeAreaView
@@ -124,6 +141,18 @@ export function ReaderScreen({ route, navigation }: Props) {
           chapterNumber={chapter.number}
           {...(chapter.title ? { chapterTitle: chapter.title } : {})}
           onClose={navigation.goBack}
+          canGoPrevious={!!previousChapter}
+          canGoNext={!!nextChapter}
+          onPrevious={() => {
+            if (previousChapter) {
+              navigateToChapter(previousChapter.id);
+            }
+          }}
+          onNext={() => {
+            if (nextChapter) {
+              navigateToChapter(nextChapter.id);
+            }
+          }}
           textColor={theme.colors.text}
           secondaryTextColor={theme.colors.textSecondary}
           borderColor={theme.colors.surfaceVariant}
@@ -132,6 +161,7 @@ export function ReaderScreen({ route, navigation }: Props) {
 
       {/* Vertical reading viewport */}
       <ReaderViewport
+        key={chapter.id}
         pages={pages}
         onPageChange={handlePageChange}
         initialPage={isLoaded ? currentPage : 1}

@@ -31,11 +31,11 @@ export function useReaderProgress({
     }
 
     try {
-      const saved = readingProgressRepository.getByMangaId(mangaId);
+      const saved = readingProgressRepository.getByMangaAndChapterId(mangaId, chapterId);
 
-      const savedPage =
-        saved?.chapterId === chapterId ? saved.pageNumber ?? 1 : 1;
-
+      //const savedPage = saved?.chapterId === chapterId ? saved.pageNumber ?? 1 : 1;
+      const savedPage = saved?.pageNumber ?? 1;
+      
       setCurrentPage(Math.max(1, Math.min(savedPage, totalPages)));
 
       setLoadedKey(progressKey);
