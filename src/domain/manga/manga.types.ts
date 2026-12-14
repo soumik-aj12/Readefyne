@@ -12,12 +12,11 @@ export type MangaContentType =
 
 export interface MangaChapter {
   id: string;
+  providerChapterId?: string;
   number: number;
   title?: string;
   publishedAt?: string;
-
   pages: number;
-
   isRead: boolean;
   isDownloaded: boolean;
 }
