@@ -2,8 +2,7 @@ import { useEffect, useState } from 'react';
 
 import type { Manga } from '@/domain/manga/manga.types';
 
-import { mangaRepository } from '@/domain/manga/manga.repository';
-
+import { contentMangaRepository } from '@/infrastructure/content/repositories/ContentMangaRepository';
 interface UseMangaResult {
   manga: Manga | null;
   loading: boolean;
@@ -24,7 +23,7 @@ export function useManga(mangaId: string): UseMangaResult {
       try {
         setLoading(true);
 
-        const result = await mangaRepository.getById(mangaId);
+        const result = await contentMangaRepository.getById(mangaId);
 
         if (!mounted) {
           return;

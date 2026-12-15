@@ -1,7 +1,7 @@
-import type { Manga } from '@/domain/manga/manga.types';
+import type { MangaSummary } from '@/domain/manga/content-provider.types';
 import type { ReadingProgress } from '@/domain/reading/reading.types';
 
 export interface ContinueReadingItem {
-  manga: Manga;
+  manga: MangaSummary;
   progress: ReadingProgress;
 }

@@ -253,6 +253,42 @@ export class ContentMangaRepository {
 
     return this.registry.getById(providerId);
   }
+
+  async getByIds(ids: string[]): Promise<MangaSummary[]> {
+  const uniqueIds = [...new Set(ids)];
+
+  const results = await Promise.all(
+    uniqueIds.map(async id => {
+      try {
+        const reference = resolveProviderReference(id);
+
+        if (!reference) {
+          return null;
+        }
+
+        const provider = this.getEnabledProvider(reference.providerId);
+
+        if (!provider) {
+          return null;
+        }
+
+        const summary = await provider.getMangaDetails(
+          reference.providerMangaId,
+        );
+
+        return summary
+          ? normalizeSummary(provider, summary)
+          : null;
+      } catch {
+        return null;
+      }
+    }),
+  );
+
+  return results.filter(
+    (item): item is MangaSummary => item !== null,
+  );
+}
 }
 
 export const contentMangaRepository = new ContentMangaRepository();

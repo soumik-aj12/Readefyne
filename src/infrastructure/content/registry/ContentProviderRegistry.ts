@@ -1,9 +1,14 @@
-
 import type { ContentProvider } from '@/domain/manga/content-provider.types';
 
 interface ProviderEntry {
   provider: ContentProvider;
   enabled: boolean;
+}
+
+export interface RegisteredProvider {
+  provider: ContentProvider;
+  enabled: boolean;
+  isDefault: boolean;
 }
 
 export class ContentProviderRegistry {
@@ -16,9 +21,7 @@ export class ContentProviderRegistry {
     options?: { enabled?: boolean; isDefault?: boolean },
   ): void {
     if (this.providers.has(provider.id)) {
-      throw new Error(
-        `Provider "${provider.id}" is already registered.`,
-      );
+      throw new Error(`Provider "${provider.id}" is already registered.`);
     }
 
     const enabled = options?.enabled ?? true;
@@ -31,9 +34,7 @@ export class ContentProviderRegistry {
     if (options?.isDefault) {
       if (!enabled) {
         this.providers.delete(provider.id);
-        throw new Error(
-          'The default provider must be enabled.',
-        );
+        throw new Error('The default provider must be enabled.');
       }
 
       this.defaultProviderId = provider.id;
@@ -45,15 +46,21 @@ export class ContentProviderRegistry {
   }
 
   getAll(): ContentProvider[] {
-    return Array.from(this.providers.values()).map(
-      entry => entry.provider,
-    );
+    return Array.from(this.providers.values()).map(entry => entry.provider);
   }
 
   getEnabled(): ContentProvider[] {
     return Array.from(this.providers.values())
       .filter(entry => entry.enabled)
       .map(entry => entry.provider);
+  }
+
+  getAllWithStatus(): RegisteredProvider[] {
+    return Array.from(this.providers.entries()).map(([providerId, entry]) => ({
+      provider: entry.provider,
+      enabled: entry.enabled,
+      isDefault: providerId === this.defaultProviderId,
+    }));
   }
 
   isEnabled(providerId: string): boolean {
@@ -84,9 +91,7 @@ export class ContentProviderRegistry {
     }
 
     if (!entry.enabled) {
-      throw new Error(
-        'Cannot set a disabled provider as default.',
-      );
+      throw new Error('Cannot set a disabled provider as default.');
     }
 
     this.defaultProviderId = providerId;
@@ -101,5 +106,4 @@ export class ContentProviderRegistry {
   }
 }
 
-export const contentProviderRegistry =
-  new ContentProviderRegistry();
+export const contentProviderRegistry = new ContentProviderRegistry();
