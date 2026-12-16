@@ -1,10 +1,13 @@
 import { Manga } from '@/domain/manga/manga.types';
 import type { ContinueReadingItem } from './Home.types';
-import { soloLeveling,naruto } from '@/domain/manga/manga.mock';
+import { soloLeveling, naruto } from '@/domain/manga/manga.mock';
 
 export const continueReading: ContinueReadingItem[] = [
   {
-    manga: soloLeveling,
+    manga: {
+      ...soloLeveling,
+      providerMangaId: soloLeveling.id,
+    },
     progress: {
       mangaId: soloLeveling.id,
       chapterId: 'solo-leveling-182',
@@ -14,7 +17,10 @@ export const continueReading: ContinueReadingItem[] = [
   },
 
   {
-    manga: naruto,
+    manga: {
+      ...naruto,
+      providerMangaId: naruto.id,
+    },
     progress: {
       mangaId: naruto.id,
       chapterId: 'naruto-650',
@@ -30,8 +36,7 @@ export const trending: Manga[] = [
 
     title: 'Naruto',
 
-    cover:
-      'https://i.imgur.com/k9vxTgt.jpeg',
+    cover: 'https://i.imgur.com/k9vxTgt.jpeg',
 
     author: 'Masashi Kishimoto',
 
@@ -42,12 +47,7 @@ export const trending: Manga[] = [
 
     rating: 5.0,
 
-    genres: [
-      'Action',
-      'Adventure',
-      'Martial Arts',
-      'Shounen',
-    ],
+    genres: ['Action', 'Adventure', 'Martial Arts', 'Shounen'],
 
     status: 'completed',
 
@@ -55,21 +55,18 @@ export const trending: Manga[] = [
 
     sourceId: 'mock',
 
-    chapters: Array.from(
-      { length: 700 },
-      (_, index) => {
-        const number = index + 1;
+    chapters: Array.from({ length: 700 }, (_, index) => {
+      const number = index + 1;
 
-        return {
-          id: `naruto-${number}`,
-          number,
-          title: `Chapter ${number}`,
-          pages: 20,
-          isRead: false,
-          isDownloaded: false,
-        };
-      },
-    ),
+      return {
+        id: `naruto-${number}`,
+        number,
+        title: `Chapter ${number}`,
+        pages: 20,
+        isRead: false,
+        isDownloaded: false,
+      };
+    }),
   },
 
   {
@@ -77,8 +74,7 @@ export const trending: Manga[] = [
 
     title: 'Re:Zero',
 
-    cover:
-      'https://i.imgur.com/9hy7yxq.jpeg',
+    cover: 'https://i.imgur.com/9hy7yxq.jpeg',
 
     author: 'Tappei Nagatsuki',
 
@@ -89,12 +85,7 @@ export const trending: Manga[] = [
 
     rating: 4.7,
 
-    genres: [
-      'Fantasy',
-      'Adventure',
-      'Drama',
-      'Isekai',
-    ],
+    genres: ['Fantasy', 'Adventure', 'Drama', 'Isekai'],
 
     status: 'ongoing',
 
@@ -102,21 +93,18 @@ export const trending: Manga[] = [
 
     sourceId: 'mock',
 
-    chapters: Array.from(
-      { length: 225 },
-      (_, index) => {
-        const number = index + 1;
+    chapters: Array.from({ length: 225 }, (_, index) => {
+      const number = index + 1;
 
-        return {
-          id: `re-zero-${number}`,
-          number,
-          title: `Chapter ${number}`,
-          pages: 25,
-          isRead: false,
-          isDownloaded: false,
-        };
-      },
-    ),
+      return {
+        id: `re-zero-${number}`,
+        number,
+        title: `Chapter ${number}`,
+        pages: 25,
+        isRead: false,
+        isDownloaded: false,
+      };
+    }),
   },
 
   {
@@ -124,8 +112,7 @@ export const trending: Manga[] = [
 
     title: 'Chainsaw Man',
 
-    cover:
-      'https://i.imgur.com/VxZ5PCv.jpeg',
+    cover: 'https://i.imgur.com/VxZ5PCv.jpeg',
 
     author: 'Tatsuki Fujimoto',
 
@@ -136,12 +123,7 @@ export const trending: Manga[] = [
 
     rating: 4.8,
 
-    genres: [
-      'Action',
-      'Horror',
-      'Dark Fantasy',
-      'Shounen',
-    ],
+    genres: ['Action', 'Horror', 'Dark Fantasy', 'Shounen'],
 
     status: 'ongoing',
 
@@ -149,20 +131,17 @@ export const trending: Manga[] = [
 
     sourceId: 'mock',
 
-    chapters: Array.from(
-      { length: 211 },
-      (_, index) => {
-        const number = index + 1;
+    chapters: Array.from({ length: 211 }, (_, index) => {
+      const number = index + 1;
 
-        return {
-          id: `chainsaw-man-${number}`,
-          number,
-          title: `Chapter ${number}`,
-          pages: 20,
-          isRead: false,
-          isDownloaded: false,
-        };
-      },
-    ),
+      return {
+        id: `chainsaw-man-${number}`,
+        number,
+        title: `Chapter ${number}`,
+        pages: 20,
+        isRead: false,
+        isDownloaded: false,
+      };
+    }),
   },
 ];

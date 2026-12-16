@@ -7,7 +7,8 @@ import type {
   PaginationParams,
 } from '@/domain/manga/content-provider.types';
 
-import type { Manga, MangaChapter } from '@/domain/manga/manga.types';
+import type { MangaChapter } from '@/domain/manga/manga.types';
+
 import {
   ContentProviderRegistry,
   contentProviderRegistry,
@@ -139,49 +140,25 @@ export class ContentMangaRepository {
     };
   }
 
-  async getById(id: string): Promise<Manga | null> {
-    const reference = resolveProviderReference(id);
+  async getById(id: string): Promise<MangaSummary | null> {
+  const reference = resolveProviderReference(id);
 
-    if (!reference) {
-      return null;
-    }
-
-    const provider = this.getEnabledProvider(reference.providerId);
-
-    if (!provider) {
-      return null;
-    }
-
-    const summary = await provider.getMangaDetails(reference.providerMangaId);
-
-    if (!summary) {
-      return null;
-    }
-
-    // Compatibility bridge for the existing Manga model.
-    // The full chapter list is loaded here because existing
-    // consumers currently expect Manga.chapters.
-    const chapters: MangaChapter[] = [];
-    const pageSize = 100;
-    let page = 1;
-    let hasNextPage = true;
-
-    while (hasNextPage) {
-      const result = await provider.getChapters(reference.providerMangaId, {
-        page,
-        pageSize,
-      });
-
-      chapters.push(...normalizeChapters(provider, result.items));
-      hasNextPage = result.hasNextPage;
-      page += 1;
-    }
-
-    return {
-      ...normalizeSummary(provider, summary),
-      chapters,
-    };
+  if (!reference) {
+    return null;
   }
+
+  const provider = this.getEnabledProvider(reference.providerId);
+
+  if (!provider) {
+    return null;
+  }
+
+  const summary = await provider.getMangaDetails(
+    reference.providerMangaId,
+  );
+
+  return summary ? normalizeSummary(provider, summary) : null;
+}
 
   async getDetails(manga: MangaSummary): Promise<MangaSummary | null> {
     const provider = this.getEnabledProvider(manga.sourceId);
@@ -229,21 +206,6 @@ export class ContentMangaRepository {
     const providerChapterId = chapter.providerChapterId ?? chapter.id;
 
     return provider.getChapterPages(manga.providerMangaId, providerChapterId);
-  }
-
-  async getAll(): Promise<Manga[]> {
-    const result = await this.search({
-      query: '',
-      page: 1,
-      pageSize: 1000,
-    });
-
-    // Temporary compatibility for existing catalogue consumers.
-    // Chapter lists are loaded separately through getChapters().
-    return result.items.map(summary => ({
-      ...summary,
-      chapters: [],
-    }));
   }
 
   private getEnabledProvider(providerId: string): ContentProvider | null {

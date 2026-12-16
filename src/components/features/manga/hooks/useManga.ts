@@ -1,16 +1,16 @@
 import { useEffect, useState } from 'react';
 
-import type { Manga } from '@/domain/manga/manga.types';
+import type { MangaSummary } from '@/domain/manga/content-provider.types';
 
 import { contentMangaRepository } from '@/infrastructure/content/repositories/ContentMangaRepository';
 interface UseMangaResult {
-  manga: Manga | null;
+  manga: MangaSummary | null;
   loading: boolean;
   error: Error | null;
 }
 
 export function useManga(mangaId: string): UseMangaResult {
-  const [manga, setManga] = useState<Manga | null>(null);
+  const [manga, setManga] = useState<MangaSummary | null>(null);
 
   const [loading, setLoading] = useState(true);
 
@@ -22,6 +22,7 @@ export function useManga(mangaId: string): UseMangaResult {
     async function loadManga() {
       try {
         setLoading(true);
+        setError(null);
 
         const result = await contentMangaRepository.getById(mangaId);
 
